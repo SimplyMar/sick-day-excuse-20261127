@@ -1,4 +1,5 @@
 // Writes a single-line sick-day excuse (1..200 UTF-8 code points) to /output/entry.txt.
+// Offline, deterministic, zero external dependencies.
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -20,11 +21,14 @@ function formatExcuse(raw: string): string {
   return line;
 }
 
-const text = formatExcuse(EXCUSE);
-mkdirSync(dirname(OUTPUT_PATH), { recursive: true, mode: 0o755 });
-writeFileSync(OUTPUT_PATH, text, { encoding: "utf8", mode: 0o644 });
-try {
-  chmodSync(OUTPUT_PATH, 0o644);
-} catch {
-  // Ignore on platforms without POSIX mode bits.
+function writeEntry(path: string, content: string): void {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o755 });
+  writeFileSync(path, content, { encoding: "utf8", mode: 0o644 });
+  try {
+    chmodSync(path, 0o644);
+  } catch {
+    // Ignore on platforms without POSIX mode bits.
+  }
 }
+
+writeEntry(OUTPUT_PATH, formatExcuse(EXCUSE));
